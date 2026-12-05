@@ -1,0 +1,80 @@
+
+import os
+from telegram import Update
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    MessageHandler,
+    ContextTypes,
+    filters
+)
+
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "سلام خوش اومدی ❤️\n"
+        "به ربات 051 LOVE CLUB خوش اومدی.\n"
+        "برای راهنما دستور /help رو بزن."
+    )
+
+
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "راهنمای ربات 051 LOVE CLUB 🌹\n\n"
+        "/start - شروع ربات\n"
+        "/help - راهنما\n"
+        "/id - شناسه کاربری و گروه"
+    )
+
+
+async def get_id(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
+    chat_id = update.effective_chat.id
+    await update.message.reply_text(
+        f"شناسه کاربری شما: {user_id}\n"
+        f"شناسه گروه: {chat_id}"
+    )
+
+
+async def welcome(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    for member in update.message.new_chat_members:
+        await update.message.reply_text(
+            f"خوش اومدی {member.full_name} عزیز ❤️\n"
+            "به خانواده 051 LOVE CLUB خوش اومدی 🌹"
+        )
+
+
+async def ban(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message.reply_to_message:
+        await update.message.reply_text("برای مسدود کردن، روی پیام کاربر ریپلای کن.")
+        return
+
+    user = update.message.reply_to_message.from_user
+    await context.bot.ban_chat_member(
+        update.effective_chat.id, user.id
+    )
+    await update.message.reply_text("کاربر مسدود شد.")
+
+
+def main():
+    if not TOKEN:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN is missing")
+
+    app = Application.builder().token(TOKEN).build()
+
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("help", help_command))
+    app.add_handler(CommandHandler("id", get_id))
+    app.add_handler(CommandHandler("ban", ban))
+    app.add_handler(
+        MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, welcome)
+    )
+
+    print("051 LOVE CLUB Bot is running...")
+    app.run_polling()
+
+
+if __name__ == "__main__":
+    main()
